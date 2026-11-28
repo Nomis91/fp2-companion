@@ -93,6 +93,10 @@
     "appdaemon_app_installed": {
       "title": "L'app AppDaemon di Aqara FP2 Companion è ancora installata",
       "description": "Aqara FP2 Companion ora funziona come integrazione, ma l'app AppDaemon è ancora in `{path}`. Se AppDaemon la esegue, app e integrazione eseguirebbero entrambe ogni comando della card e rinnoverebbero la stessa sessione Aqara, disconnettendosi a vicenda. Per questo l'integrazione aspetta.\n\nPrima ferma AppDaemon, oppure togli la voce `fp2_companion` da `apps.yaml` e riavvialo, così l'app non è più in esecuzione. Poi cancella quella cartella. La vecchia sessione in `/share/appdaemon/fp2_companion/` la cancella l'integrazione dopo averla copiata. L'integrazione parte da sola, mantiene la sessione Aqara e i backup delle zone, e questa riparazione sparisce."
+    },
+    "separate_card_installed": {
+      "title": "Una copia separata di FP2 Companion Card è ancora installata",
+      "description": "Dalla versione 2.1.0 Aqara FP2 Companion fornisce la card da sé, quindi card e integrazione arrivano sempre dalla stessa release. Queste risorse della plancia caricano ancora un'altra copia: {urls}. Quella copia non viene usata e non si aggiorna più.\n\nSe FP2 Companion Card è installata dal Marketplace (HACS prima di Home Assistant 2026.11), rimuovila da lì, così sparisce anche la sua risorsa. Altrimenti cancella la risorsa in **Impostazioni > Plance > Risorse**, che compare quando la modalità avanzata è attiva nel tuo profilo utente. Poi ricarica il browser. Questa riparazione sparisce quando nessuna risorsa carica più la card."
     }
   },
   "entity": {
