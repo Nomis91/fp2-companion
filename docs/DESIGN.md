@@ -127,7 +127,7 @@ not depend on the cloud.
     or edge that appeared or went away since the backup is paired with the
     detection zone it shares the most blocks with, and that zone's
     attribute is changed instead of creating or deleting one.
-25. The card is a HACS plugin repository of its own,
+25. Superseded by decision 29 on 2026-11-28. The card is a HACS plugin repository of its own,
     [fp2-companion-card](https://github.com/sfortis/fp2-companion-card),
     since 2026-11-04. The HACS default catalog does not accept an app that
     copies files into `www` or writes dashboard resources, so HACS now
@@ -192,6 +192,25 @@ not depend on the cloud.
     file and keeps the PhoneId; no sign-out request to Aqara is known, so
     the token stays valid on Aqara's side until it expires.
     The card no longer signs in or encrypts anything.
+29. The card ships inside the integration since 2.1.0, in
+    `custom_components/fp2_companion/www/` (frenck's suggestion when he
+    approved the move to the `integration` list, hacs/default#13529). A
+    separate card let a person run a card and an integration from different
+    releases, while the card's websocket commands belong to one release of
+    the integration. The integration serves the file at
+    `/fp2_companion/fp2-companion-card.js` and adds it to the frontend's
+    extra modules with its version in `?v=` (`card.py`), rather than writing
+    a dashboard resource (owner's decision). The frontend loads extra modules
+    when it starts, before any dashboard resource, so the integration's copy
+    is the one that runs even while a separate copy is still installed, and
+    it works with dashboards in YAML mode. It loads in every browser on every
+    page, and the cost is one cached file. A dashboard resource that still
+    loads a separate copy, from HACS or from the AppDaemon app of decision
+    22, raises a repair that says how to remove it, and the repair goes once
+    no resource loads the card. The integration changes no resource,
+    because each belongs to the Marketplace or to the person who added it.
+    The card's version is the integration's, and a test keeps them equal.
+    The card's repository is archived and its HACS entry retired.
 
 ## Modules
 

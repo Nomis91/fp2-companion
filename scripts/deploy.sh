@@ -73,6 +73,9 @@ deploy_integration() {
       *.json)
         "$PYTHON" -c "import json, sys; json.load(open(sys.argv[1]))" "$f" \
           || { echo "  $f FAILED"; failed=$((failed + 1)); } ;;
+      *.js)
+        node --check "$f" \
+          || { echo "  $f FAILED"; failed=$((failed + 1)); } ;;
     esac
   done
   if [ "$failed" -ne 0 ]; then

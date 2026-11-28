@@ -12,9 +12,8 @@ affiliated with Aqara.
 
 The FP2 reports presence to Home Assistant locally over HomeKit, but it has
 no local channel for its settings, which normally means the Aqara phone app.
-Aqara FP2 Companion is a Home Assistant integration and a
-[Lovelace card](https://github.com/sfortis/fp2-companion-card) that make
-those settings available in Home Assistant through the same cloud API the
+Aqara FP2 Companion is a Home Assistant integration, with a Lovelace card
+of its own, that makes those settings available in Home Assistant through the same cloud API the
 Aqara app uses. Presence keeps flowing over HomeKit and does not depend on
 the cloud.
 
@@ -32,9 +31,6 @@ the cloud.
 - Home Assistant 2025.2 or later, with the FP2 paired through **HomeKit
   Device** (the `homekit_controller` integration).
 - An **Aqara account** that owns the FP2s, and its password.
-- The [FP2 Companion Card](https://github.com/sfortis/fp2-companion-card),
-  version 2.0.0 or later, installed from HACS. The card is the zone editor
-  and the live view.
 - An **admin** Home Assistant user for the zone editor, backup restores and
   the live view. Any user can read the card and change the settings that are
   entities.
@@ -100,9 +96,9 @@ The integration signs in before it creates the entry, so a wrong password or
 an unreachable cloud is reported in the form. It then finds the FP2s by
 itself, within a few seconds.
 
-Install the card from HACS as its own
-[README](https://github.com/sfortis/fp2-companion-card) describes, and add
-it to a dashboard:
+The integration brings its card, the zone editor and the live view, and
+loads it in the browser. Reload the browser once after installing or
+updating, then add the card to a dashboard:
 
 ```yaml
 type: custom:fp2-companion-card
@@ -197,6 +193,16 @@ automation:
           option: Low
 ```
 
+## Moving From the Separate Card
+
+Up to version 2.0.0 the card was a separate download in HACS, **FP2
+Companion Card**. Since 2.1.0 the integration brings the card itself, so the
+card and the integration always come from the same release. After updating,
+remove **FP2 Companion Card** in HACS and reload the browser. Dashboards keep
+working, because the card's type, `custom:fp2-companion-card`, stays the
+same. Until the separate card is removed, the browser uses the integration's
+copy and the integration raises a repair that says what to remove.
+
 ## Moving From Version 1.4.x
 
 Versions up to 1.4.x created MQTT entities, and up to 1.4.1 ran as an
@@ -209,11 +215,12 @@ needed after that.
 
 - The entities sit on new devices, so a device trigger, condition or action
   that names one of the old devices has to be picked again.
-- The card must be version 2.0.0 or later, because it now talks to the
-  integration over Home Assistant's websocket instead of MQTT.
+- The card now talks to the integration over Home Assistant's websocket
+  instead of MQTT, and the integration brings it since 2.1.0. Remove **FP2
+  Companion Card** in HACS, as described in Moving From the Separate Card.
 - Versions up to 1.3.1 copied the card into `www/fp2-companion/` and added
   a dashboard resource for it. If that resource is still there, the
-  dashboard loads the old copy next to the card from HACS. In **Settings >
+  integration raises a repair for it. In **Settings >
   Dashboards**, open **Resources** from the menu at the top right, delete
   the resource that starts with `/local/fp2-companion/`, and delete the
   folder `www/fp2-companion/`.
@@ -284,8 +291,7 @@ are left out of it.
    token itself stays valid until it expires, at most a month later, and a Home
    Assistant backup taken before the removal still holds it. Change the
    Aqara password if that backup may reach someone else.
-2. Remove the card from your dashboards, and remove **FP2 Companion Card**
-   in HACS.
+2. Remove the card from your dashboards.
 3. Remove **Aqara FP2 Companion** in HACS, or delete
    `custom_components/fp2_companion/` if you copied it by hand, and restart
    Home Assistant.
@@ -302,9 +308,10 @@ python3 -m pytest -c tests_ha/pytest.ini tests_ha
 `tests` covers the app logic and the cloud client and needs `pytest`,
 `pyyaml` and `cryptography`. `tests_ha` runs the integration inside Home
 Assistant and needs `pytest-homeassistant-custom-component` (Python 3.14
-for current Home Assistant). No test reaches the network. The card and its
-tests are in the
-[card's repository](https://github.com/sfortis/fp2-companion-card).
+for current Home Assistant). No test reaches the network. The card is
+`custom_components/fp2_companion/www/fp2-companion-card.js`, and its smoke
+test runs in jsdom with
+`NODE_PATH="$(npm root -g)" node tests/card/fp2-companion-smoke.js`.
 `scripts/deploy.sh` deploys the integration to a Home Assistant OS host
 over SSH.
 

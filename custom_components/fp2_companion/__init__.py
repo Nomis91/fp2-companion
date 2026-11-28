@@ -37,9 +37,11 @@ from .const import (
     DEFAULT_TOKEN_CHECK_TIME,
     DOMAIN,
     ISSUE_APPDAEMON_APP,
+    ISSUE_SEPARATE_CARD,
     STATE_DIR,
 )
 from .auth import has_session, parse_identities, sign_out
+from .card import async_setup_card
 from .migrate import async_migrate_mqtt_entities
 from .runtime import HassFp2Companion
 from .websocket_api import async_setup as async_setup_websocket_api
@@ -52,8 +54,9 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the card's websocket commands."""
+    """Serve the card and register its websocket commands."""
     async_setup_websocket_api(hass)
+    await async_setup_card(hass)
     return True
 
 type Fp2CompanionConfigEntry = ConfigEntry[HassFp2Companion]
@@ -128,9 +131,10 @@ async def async_unload_entry(
 async def async_remove_entry(
     hass: HomeAssistant, entry: Fp2CompanionConfigEntry
 ) -> None:
-    """Take the repair with the entry, and forget the Aqara token, so the
+    """Take the repairs with the entry, and forget the Aqara token, so the
     config folder and the backups taken from now on hold none."""
     ir.async_delete_issue(hass, DOMAIN, ISSUE_APPDAEMON_APP)
+    ir.async_delete_issue(hass, DOMAIN, ISSUE_SEPARATE_CARD)
     try:
         await hass.async_add_executor_job(sign_out, hass.config.path(STATE_DIR))
     except (OSError, ValueError) as exc:

@@ -47,3 +47,5 @@ COPIED_MARKER = "copied_from_appdaemon"
 # not start: the app may be running on the same session.
 APPDAEMON_APP_DIRS = ("appdaemon/apps/fp2-companion", "appdaemon/apps/fp2_companion")
 ISSUE_APPDAEMON_APP = "appdaemon_app_installed"
+# A dashboard resource still loads a separate copy of the card (decision 29).
+ISSUE_SEPARATE_CARD = "separate_card_installed"

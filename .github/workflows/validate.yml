@@ -40,6 +40,19 @@ jobs:
       - name: Python tests
         run: python -m pytest tests -q
 
+  card-tests:
+    name: Card tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install
+        run: npm install -g jsdom@29.1.1
+      - name: Card smoke test
+        run: NODE_PATH="$(npm root -g)" node tests/card/fp2-companion-smoke.js
+
   ha-tests:
     name: Tests in Home Assistant
     runs-on: ubuntu-latest
