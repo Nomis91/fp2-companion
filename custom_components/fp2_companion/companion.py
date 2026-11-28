@@ -822,15 +822,15 @@ class Fp2Companion:
     def _check_old_card(self, kwargs=None):
         """Up to version 1.3.1 the app copied the card into Home Assistant's www
         folder and added a dashboard resource for it (decision 22). The card
-        is its own HACS repository since then (decision 25), so that copy no
+        comes with the integration since 2.1.0 (decision 29), so that copy no
         longer updates. The app says how to remove it and deletes nothing."""
         old = self.args.get("card_dir")
         if old and os.path.isdir(old):
             self.log(f"{old} holds the card an older version of this app "
-                     f"installed, and it no longer updates. Install FP2 "
-                     f"Companion Card from HACS, then delete the dashboard "
-                     f"resource that starts with /local/fp2-companion/ and "
-                     f"this folder.", level="WARNING")
+                     f"installed, and it no longer updates. The integration "
+                     f"brings the card itself since 2.1.0, so delete the "
+                     f"dashboard resource that starts with "
+                     f"/local/fp2-companion/ and this folder.", level="WARNING")
 
     def _make_tracker(self):
         # A lambda, so the tests' replacement of _make_cloud applies.

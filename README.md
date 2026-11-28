@@ -75,8 +75,8 @@ asks for an issue with the model.
 
 ## Installation
 
-**With HACS.** Search for **Aqara FP2 Companion** in HACS (the Marketplace
-since Home Assistant 2026.11) and download it. Restart Home Assistant.
+**With the Marketplace.** Search for **Aqara FP2 Companion** in the
+Marketplace (HACS before Home Assistant 2026.11) and download it. Restart Home Assistant.
 
 **By hand.** Copy `custom_components/fp2_companion/` into the
 `custom_components` folder of Home Assistant's configuration folder and
@@ -195,10 +195,10 @@ automation:
 
 ## Moving From the Separate Card
 
-Up to version 2.0.0 the card was a separate download in HACS, **FP2
+Up to version 2.0.0 the card was a separate download in the Marketplace (HACS), **FP2
 Companion Card**. Since 2.1.0 the integration brings the card itself, so the
 card and the integration always come from the same release. After updating,
-remove **FP2 Companion Card** in HACS and reload the browser. Dashboards keep
+remove **FP2 Companion Card** in the Marketplace and reload the browser. Dashboards keep
 working, because the card's type, `custom:fp2-companion-card`, stays the
 same. Until the separate card is removed, the browser uses the integration's
 copy and the integration raises a repair that says what to remove.
@@ -217,7 +217,7 @@ needed after that.
   that names one of the old devices has to be picked again.
 - The card now talks to the integration over Home Assistant's websocket
   instead of MQTT, and the integration brings it since 2.1.0. Remove **FP2
-  Companion Card** in HACS, as described in Moving From the Separate Card.
+  Companion Card** in the Marketplace, as described in Moving From the Separate Card.
 - Versions up to 1.3.1 copied the card into `www/fp2-companion/` and added
   a dashboard resource for it. If that resource is still there, the
   integration raises a repair for it. In **Settings >
@@ -292,7 +292,7 @@ are left out of it.
    Assistant backup taken before the removal still holds it. Change the
    Aqara password if that backup may reach someone else.
 2. Remove the card from your dashboards.
-3. Remove **Aqara FP2 Companion** in HACS, or delete
+3. Remove **Aqara FP2 Companion** in the Marketplace (HACS), or delete
    `custom_components/fp2_companion/` if you copied it by hand, and restart
    Home Assistant.
 4. The zone backups stay in `.storage/fp2_companion/`. Delete that folder

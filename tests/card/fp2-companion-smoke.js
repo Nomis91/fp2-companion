@@ -141,7 +141,7 @@ function segButtons(root, index) {
   eq(window.customCards.length, entries, 'and adds no second picker entry');
   ok(customElements.get('fp2-companion-card') === Card, 'and leaves the first element in place');
   ok(warned.length === 1 && /\d+\.\d+\.\d+ loaded first/.test(warned[0])
-    && warned[0].includes('FP2 Companion Card in HACS') && warned[0].includes('/local/fp2-companion/'),
+    && warned[0].includes('FP2 Companion Card in the Marketplace (HACS)') && warned[0].includes('/local/fp2-companion/'),
     'and says which copy runs and what to remove');
 }
 

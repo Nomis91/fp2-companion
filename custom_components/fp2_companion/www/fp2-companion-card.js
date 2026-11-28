@@ -2472,6 +2472,7 @@ if (!runningCard) {
   console.warn(`fp2-companion-card ${CARD_VERSION} is not used, because `
     + `${runningCard.version || 'an older copy'} loaded first. Aqara FP2 `
     + 'Companion loads the card itself since 2.1.0. Remove FP2 Companion Card '
-    + 'in HACS, the dashboard resource that starts with /local/fp2-companion/, '
+    + 'in the Marketplace (HACS), the dashboard resource that starts with '
+    + '/local/fp2-companion/, '
     + 'or any other resource that loads fp2-companion-card.js, and reload.');
 }

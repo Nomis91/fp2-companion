@@ -96,7 +96,7 @@
     },
     "separate_card_installed": {
       "title": "A separate copy of FP2 Companion Card is still installed",
-      "description": "Aqara FP2 Companion serves its card itself since version 2.1.0, so the card always comes from the same release as the integration. These dashboard resources still load another copy: {urls}. That copy is not used, and it no longer updates.\n\nIf FP2 Companion Card is installed in HACS, remove it there, which also removes its resource. Otherwise delete the resource in **Settings > Dashboards > Resources**, which shows when advanced mode is turned on in your user profile. Then reload the browser. This repair goes away when no resource loads the card any more."
+      "description": "Aqara FP2 Companion serves its card itself since version 2.1.0, so the card always comes from the same release as the integration. These dashboard resources still load another copy: {urls}. That copy is not used, and it no longer updates.\n\nIf FP2 Companion Card is installed from the Marketplace (HACS before Home Assistant 2026.11), remove it there, which also removes its resource. Otherwise delete the resource in **Settings > Dashboards > Resources**, which shows when advanced mode is turned on in your user profile. Then reload the browser. This repair goes away when no resource loads the card any more."
     }
   },
   "entity": {
