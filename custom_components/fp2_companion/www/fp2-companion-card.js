@@ -46,7 +46,7 @@
  * where to sign in.
  */
 
-const CARD_VERSION = '2.1.0';
+const CARD_VERSION = '2.1.1';
 /* Where the README of the integration explains the move from the AppDaemon app. */
 const MOVE_GUIDE_URL = 'https://github.com/sfortis/fp2-companion#moving-from-version-14x';
 

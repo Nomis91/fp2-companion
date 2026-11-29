@@ -451,6 +451,21 @@ def test_a_sign_in_in_the_us_goes_to_the_us_host_with_its_headers(store):
         "https://aiot-rpc-usa.aqara.com/app/v1.0/lumi/devex/")
 
 
+@pytest.mark.parametrize("country,area", [("SG", "SEA"), ("JP", "JP")])
+def test_singapore_and_japan_go_to_the_au_host(store, country, area):
+    # The app's country query puts both on rpc-au. Issue #13: on the USA host
+    # a Singapore account signed in, and the cloud then refused every one of
+    # its FP2s as not on the account.
+    t = FakeTransport().reply(result={"token": TOKEN_2, "userId": "user-2"})
+    client(store, t).login("a@example.com", encrypted_password=BLOB,
+                           country=country)
+    req = t.requests[0]
+    assert req["url"] == "https://rpc-au.aqara.com/app/v1.0/lumi/user/login"
+    assert req["headers"]["Cuty"] == country
+    assert req["headers"]["Area"] == area
+    assert store.load()["host"] == "https://rpc-au.aqara.com"
+
+
 def test_a_rejected_signature_tries_the_next_app_identity(store):
     # With the built-in pairs switched off: the configured pairs in order.
     t = FakeTransport()
@@ -461,7 +476,7 @@ def test_a_rejected_signature_tries_the_next_app_identity(store):
     c.login("a@example.com", encrypted_password=BLOB, country="JP")
     assert [r["headers"]["Appid"] for r in t.requests] == [APPID, "other-id"]
     assert store.load()["appid"] == "other-id"
-    assert t.requests[1]["url"].startswith("https://rpc-kr.aqara.com/")
+    assert t.requests[1]["url"].startswith("https://rpc-au.aqara.com/")
 
 
 def test_no_accepted_identity_is_a_clear_failure(store):

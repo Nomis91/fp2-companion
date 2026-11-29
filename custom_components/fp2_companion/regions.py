@@ -1,17 +1,19 @@
 """Aqara cloud regions: which host serves an account, chosen by its country.
 
-The Aqara app asks for the country at sign-in and gets the country to region
-table from its own server at run time (`BaseUrlManager` reads a server list
-of `RegionEntity` rows), so there is no fixed table in the app to copy. The
-region to host map below is the one the open-source aqara_lanlink component
-uses, and every host in it appears in the decompiled app or its captures.
-The country to region table is this project's own approximation
-(docs/DESIGN.md, decision 19). A wrong region shows as a failed
-sign-in, not as a silent misroute, because an account exists on one region's
-servers only.
+The Aqara app asks for the country at sign-in and gets the country to server
+table from its own server at run time, with the unauthenticated request
+`app/additional/country/query`. COUNTRIES below is that answer as the EU and
+USA hosts gave it on 2026-11-29: every country with its server code, which is
+also the Area header. AREA_HOSTS is the server list of the same answer,
+except that CN keeps `aiot-rpc.aqara.cn` (the app rewrites it to
+`aiot-rpc.ankasa.cn`), which was tested with a real CN account.
+
+A wrong region does not always fail the sign-in. Up to 2.1.0 Singapore was on
+the USA host: the account signed in there, and the cloud then answered that
+every one of its FP2s was not on the account (issue #13).
 
 Each region also has its own app identity pair, built in below
-(docs/DESIGN.md, decision 20).
+(docs/DESIGN.md, decisions 19 and 20).
 """
 
 import base64
@@ -25,9 +27,10 @@ AREA_HOSTS = {
     "CN": "https://aiot-rpc.aqara.cn",
     "RU": "https://rpc-ru.aqara.com",
     "KR": "https://rpc-kr.aqara.com",
-    "JP": "https://rpc-kr.aqara.com",
+    "JP": "https://rpc-au.aqara.com",
     "AU": "https://rpc-au.aqara.com",
     "ME": "https://rpc-au.aqara.com",
+    "SEA": "https://rpc-au.aqara.com",
 }
 
 # The Aqara Home app's own identity in each region: the app id and app key
@@ -43,6 +46,7 @@ _IDENTITIES = {
     "US": "M0U4V2ZISW5CS1hVcGdZR3F6QnJZRFJPSWsxMHpkZEo6OTM4NjMzMzMxNjcyNjU1MGY0ODkxZWI3",
     "HMT": "M0U4V2ZISW5CS1hVcGdZR3F6QnJZRFJPSWsxMHpkZEo6OTM4NjMzMzMxNjcyNjU1MGY0ODkxZWI3",
     "OTHER": "M0U4V2ZISW5CS1hVcGdZR3F6QnJZRFJPSWsxMHpkZEo6OTM4NjMzMzMxNjcyNjU1MGY0ODkxZWI3",
+    "SEA": "M0U4V2ZISW5CS1hVcGdZR3F6QnJZRFJPSWsxMHpkZEo6OTM4NjMzMzMxNjcyNjU1MGY0ODkxZWI3",
     # The CN servers refuse the CN pair of Aqara-LANLink (code 106) and
     # accept the RU, KR and JP pair (2026-11-20, a real CN account and FP2).
     "CN": "STBwejA1ZG50RWU1NGpOVEFsdWN3eG1jcjJlUGhHdWU6MDdhMjk5MDIyYjg3NDc4NDgwOTk0NTQ5",
@@ -63,47 +67,145 @@ def identity_for(area):
     return (appid, appkey) if appid and appkey else None
 
 
-# (ISO 3166 code, name, region). Sorted by name for the sign-in list.
+# (ISO 3166 code, name as the Aqara app shows it, server code), from the
+# app's country query on 2026-11-29. Sorted by name for the sign-in list.
 COUNTRIES = sorted([
-    # Europe
-    ("AL", "Albania", "EU"), ("AT", "Austria", "EU"), ("BE", "Belgium", "EU"),
+    # EU
+    ("AX", "Aland Islands", "EU"), ("AL", "Albania", "EU"),
+    ("AD", "Andorra", "EU"), ("AM", "Armenia", "EU"), ("AT", "Austria", "EU"),
+    ("AZ", "Azerbaijan", "EU"), ("BE", "Belgium", "EU"),
     ("BA", "Bosnia and Herzegovina", "EU"), ("BG", "Bulgaria", "EU"),
     ("HR", "Croatia", "EU"), ("CY", "Cyprus", "EU"), ("CZ", "Czechia", "EU"),
-    ("DK", "Denmark", "EU"), ("EE", "Estonia", "EU"), ("FI", "Finland", "EU"),
-    ("FR", "France", "EU"), ("DE", "Germany", "EU"), ("GR", "Greece", "EU"),
-    ("HU", "Hungary", "EU"), ("IS", "Iceland", "EU"), ("IE", "Ireland", "EU"),
-    ("IT", "Italy", "EU"), ("LV", "Latvia", "EU"), ("LT", "Lithuania", "EU"),
+    ("DK", "Denmark", "EU"), ("EE", "Estonia", "EU"),
+    ("FO", "Faroe Islands", "EU"), ("FI", "Finland", "EU"),
+    ("FR", "France", "EU"), ("GE", "Georgia", "EU"), ("DE", "Germany", "EU"),
+    ("GI", "Gibraltar", "EU"), ("GR", "Greece", "EU"),
+    ("GG", "Guernsey", "EU"), ("HU", "Hungary", "EU"), ("IS", "Iceland", "EU"),
+    ("IE", "Ireland", "EU"), ("IM", "Isle of Man", "EU"),
+    ("IT", "Italy", "EU"), ("JE", "Jersey", "EU"), ("LV", "Latvia", "EU"),
+    ("LI", "Liechtenstein", "EU"), ("LT", "Lithuania", "EU"),
     ("LU", "Luxembourg", "EU"), ("MT", "Malta", "EU"), ("MD", "Moldova", "EU"),
-    ("ME", "Montenegro", "EU"), ("NL", "Netherlands", "EU"),
-    ("MK", "North Macedonia", "EU"), ("NO", "Norway", "EU"),
-    ("PL", "Poland", "EU"), ("PT", "Portugal", "EU"), ("RO", "Romania", "EU"),
+    ("MC", "Monaco", "EU"), ("ME", "Montenegro", "EU"),
+    ("NL", "Netherlands", "EU"), ("MK", "North Macedonia", "EU"),
+    ("NO", "Norway", "EU"), ("PL", "Poland", "EU"), ("PT", "Portugal", "EU"),
+    ("RO", "Romania", "EU"), ("SM", "San Marino", "EU"),
     ("RS", "Serbia", "EU"), ("SK", "Slovakia", "EU"), ("SI", "Slovenia", "EU"),
-    ("ES", "Spain", "EU"), ("SE", "Sweden", "EU"), ("CH", "Switzerland", "EU"),
+    ("ES", "Spain", "EU"), ("SJ", "Svalbard and Jan Mayen", "EU"),
+    ("SE", "Sweden", "EU"), ("CH", "Switzerland", "EU"),
     ("TR", "Turkey", "EU"), ("UA", "Ukraine", "EU"),
-    ("GB", "United Kingdom", "EU"),
-    # Russia and its neighbours
-    ("RU", "Russia", "RU"), ("BY", "Belarus", "RU"), ("KZ", "Kazakhstan", "RU"),
-    # Americas
-    ("US", "United States", "US"), ("CA", "Canada", "US"),
-    ("MX", "Mexico", "OTHER"), ("BR", "Brazil", "OTHER"),
-    ("AR", "Argentina", "OTHER"), ("CL", "Chile", "OTHER"),
-    ("CO", "Colombia", "OTHER"),
-    # Asia
-    ("CN", "China", "CN"), ("HK", "Hong Kong", "HMT"), ("MO", "Macau", "HMT"),
-    ("TW", "Taiwan", "HMT"), ("KR", "South Korea", "KR"), ("JP", "Japan", "JP"),
-    ("SG", "Singapore", "OTHER"), ("MY", "Malaysia", "OTHER"),
-    ("TH", "Thailand", "OTHER"), ("VN", "Vietnam", "OTHER"),
-    ("ID", "Indonesia", "OTHER"), ("PH", "Philippines", "OTHER"),
-    ("IN", "India", "OTHER"),
-    # Oceania
-    ("AU", "Australia", "AU"), ("NZ", "New Zealand", "AU"),
-    # Middle East
-    ("AE", "United Arab Emirates", "ME"), ("SA", "Saudi Arabia", "ME"),
-    ("IL", "Israel", "ME"), ("QA", "Qatar", "ME"), ("KW", "Kuwait", "ME"),
-    ("BH", "Bahrain", "ME"), ("OM", "Oman", "ME"), ("JO", "Jordan", "ME"),
-    # Africa
-    ("ZA", "South Africa", "AF"), ("EG", "Egypt", "AF"),
-    ("MA", "Morocco", "AF"), ("NG", "Nigeria", "AF"), ("KE", "Kenya", "AF"),
+    ("GB", "United Kingdom", "EU"), ("VA", "Vatican City", "EU"),
+    # AF
+    ("DZ", "Algeria", "AF"), ("AO", "Angola", "AF"), ("BJ", "Benin", "AF"),
+    ("BW", "Botswana", "AF"), ("IO", "British Indian Ocean Territory", "AF"),
+    ("BF", "Burkina Faso", "AF"), ("BI", "Burundi", "AF"),
+    ("CM", "Cameroon", "AF"), ("CV", "Cape Verde", "AF"),
+    ("CF", "Central African Republic", "AF"), ("TD", "Chad", "AF"),
+    ("KM", "Comoros", "AF"), ("CG", "Congo-Brazzaville", "AF"),
+    ("CD", "Congo-Kinshasa", "AF"), ("CI", "Côte d'Ivoire", "AF"),
+    ("DJ", "Djibouti", "AF"), ("EG", "Egypt", "AF"),
+    ("GQ", "Equatorial Guinea", "AF"), ("ER", "Eritrea", "AF"),
+    ("SZ", "Eswatini", "AF"), ("ET", "Ethiopia", "AF"),
+    ("TF", "French Southern Territories", "AF"), ("GA", "Gabon", "AF"),
+    ("GM", "Gambia", "AF"), ("GH", "Ghana", "AF"), ("GN", "Guinea", "AF"),
+    ("GW", "Guinea-Bissau", "AF"), ("KE", "Kenya", "AF"),
+    ("LS", "Lesotho", "AF"), ("LR", "Liberia", "AF"), ("LY", "Libya", "AF"),
+    ("MG", "Madagascar", "AF"), ("MW", "Malawi", "AF"), ("ML", "Mali", "AF"),
+    ("MR", "Mauritania", "AF"), ("MU", "Mauritius", "AF"),
+    ("YT", "Mayotte", "AF"), ("MA", "Morocco", "AF"),
+    ("MZ", "Mozambique", "AF"), ("NA", "Namibia", "AF"), ("NE", "Niger", "AF"),
+    ("NG", "Nigeria", "AF"), ("RW", "Rwanda", "AF"), ("RE", "Réunion", "AF"),
+    ("SH", "Saint Helena", "AF"), ("ST", "Sao Tome and Principe", "AF"),
+    ("SN", "Senegal", "AF"), ("SC", "Seychelles", "AF"),
+    ("SL", "Sierra Leone", "AF"), ("SO", "Somalia", "AF"),
+    ("ZA", "South Africa", "AF"), ("SS", "South Sudan", "AF"),
+    ("SD", "Sudan", "AF"), ("TZ", "Tanzania", "AF"), ("TG", "Togo", "AF"),
+    ("TN", "Tunisia", "AF"), ("UG", "Uganda", "AF"),
+    ("EH", "Western Sahara", "AF"), ("ZM", "Zambia", "AF"),
+    ("ZW", "Zimbabwe", "AF"),
+    # US
+    ("US", "United States", "US"),
+    ("UM", "United States Minor Outlying Islands", "US"),
+    # HMT
+    ("HK", "Hong Kong (China)", "HMT"), ("MO", "Macao (China)", "HMT"),
+    ("TW", "Taiwan (China)", "HMT"),
+    # OTHER
+    ("AI", "Anguilla", "OTHER"), ("AQ", "Antarctica", "OTHER"),
+    ("AG", "Antigua and Barbuda", "OTHER"), ("AR", "Argentina", "OTHER"),
+    ("AW", "Aruba", "OTHER"), ("BS", "Bahamas", "OTHER"),
+    ("BB", "Barbados", "OTHER"), ("BZ", "Belize", "OTHER"),
+    ("BM", "Bermuda", "OTHER"), ("BO", "Bolivia", "OTHER"),
+    ("BV", "Bouvet Island", "OTHER"), ("BR", "Brazil", "OTHER"),
+    ("VG", "British Virgin Islands", "OTHER"), ("CA", "Canada", "OTHER"),
+    ("BQ", "Caribbean Netherlands", "OTHER"),
+    ("KY", "Cayman Islands", "OTHER"), ("CL", "Chile", "OTHER"),
+    ("CO", "Colombia", "OTHER"), ("CR", "Costa Rica", "OTHER"),
+    ("CW", "Curaçao", "OTHER"), ("DM", "Dominica", "OTHER"),
+    ("DO", "Dominican Republic", "OTHER"), ("EC", "Ecuador", "OTHER"),
+    ("SV", "El Salvador", "OTHER"),
+    ("FK", "Falkland Islands (Malvinas)", "OTHER"),
+    ("GF", "French Guiana", "OTHER"), ("GL", "Greenland", "OTHER"),
+    ("GD", "Grenada", "OTHER"), ("GP", "Guadeloupe", "OTHER"),
+    ("GU", "Guam", "OTHER"), ("GT", "Guatemala", "OTHER"),
+    ("GY", "Guyana", "OTHER"), ("HT", "Haiti", "OTHER"),
+    ("HM", "Heard Island and McDonald Islands", "OTHER"),
+    ("HN", "Honduras", "OTHER"), ("JM", "Jamaica", "OTHER"),
+    ("MQ", "Martinique", "OTHER"), ("MX", "Mexico", "OTHER"),
+    ("MS", "Montserrat", "OTHER"), ("NR", "Nauru", "OTHER"),
+    ("NI", "Nicaragua", "OTHER"), ("NU", "Niue", "OTHER"),
+    ("MP", "Northern Mariana Islands", "OTHER"), ("OTHER", "Other", "OTHER"),
+    ("PA", "Panama", "OTHER"), ("PY", "Paraguay", "OTHER"),
+    ("PE", "Peru", "OTHER"), ("PR", "Puerto Rico", "OTHER"),
+    ("BL", "Saint Barthélemy", "OTHER"),
+    ("KN", "Saint Kitts and Nevis", "OTHER"), ("LC", "Saint Lucia", "OTHER"),
+    ("MF", "Saint Martin", "OTHER"),
+    ("PM", "Saint Pierre and Miquelon", "OTHER"),
+    ("VC", "Saint Vincent and the Grenadines", "OTHER"),
+    ("SX", "Sint Maarten", "OTHER"),
+    ("GS", "South Georgia and the South Sandwich Islands", "OTHER"),
+    ("SR", "Suriname", "OTHER"), ("TK", "Tokelau", "OTHER"),
+    ("TT", "Trinidad and Tobago", "OTHER"),
+    ("TC", "Turks and Caicos Islands", "OTHER"),
+    ("VI", "U.S. Virgin Islands", "OTHER"), ("UY", "Uruguay", "OTHER"),
+    # CN
+    ("CN", "China Mainland", "CN"),
+    # RU
+    ("BY", "Belarus", "RU"), ("KZ", "Kazakhstan", "RU"),
+    ("KG", "Kyrgyzstan", "RU"), ("RU", "Russia", "RU"),
+    ("TJ", "Tajikistan", "RU"), ("TM", "Turkmenistan", "RU"),
+    ("UZ", "Uzbekistan", "RU"),
+    # KR
+    ("KR", "South Korea", "KR"),
+    # JP
+    ("JP", "Japan", "JP"),
+    # AU
+    ("AS", "American Samoa", "AU"), ("AU", "Australia", "AU"),
+    ("CX", "Christmas Island", "AU"), ("CC", "Cocos (Keeling) Islands", "AU"),
+    ("CK", "Cook Islands", "AU"), ("FJ", "Fiji", "AU"),
+    ("PF", "French Polynesia", "AU"), ("KI", "Kiribati", "AU"),
+    ("MH", "Marshall Islands", "AU"), ("FM", "Micronesia", "AU"),
+    ("NC", "New Caledonia", "AU"), ("NZ", "New Zealand", "AU"),
+    ("NF", "Norfolk Island", "AU"), ("PW", "Palau", "AU"),
+    ("PG", "Papua New Guinea", "AU"), ("PN", "Pitcairn Islands", "AU"),
+    ("WS", "Samoa", "AU"), ("SB", "Solomon Islands", "AU"),
+    ("TO", "Tonga", "AU"), ("TV", "Tuvalu", "AU"), ("VU", "Vanuatu", "AU"),
+    ("WF", "Wallis and Futuna", "AU"),
+    # ME
+    ("BH", "Bahrain", "ME"), ("IQ", "Iraq", "ME"), ("IL", "Israel", "ME"),
+    ("JO", "Jordan", "ME"), ("KW", "Kuwait", "ME"), ("LB", "Lebanon", "ME"),
+    ("OM", "Oman", "ME"), ("PS", "Palestinian Territories", "ME"),
+    ("QA", "Qatar", "ME"), ("SA", "Saudi Arabia", "ME"),
+    ("AE", "United Arab Emirates", "ME"), ("YE", "Yemen", "ME"),
+    # SEA
+    ("AF", "Afghanistan", "SEA"), ("BD", "Bangladesh", "SEA"),
+    ("BT", "Bhutan", "SEA"), ("BN", "Brunei", "SEA"),
+    ("KH", "Cambodia", "SEA"), ("IN", "India", "SEA"),
+    ("ID", "Indonesia", "SEA"), ("LA", "Laos", "SEA"),
+    ("MY", "Malaysia", "SEA"), ("MV", "Maldives", "SEA"),
+    ("MN", "Mongolia", "SEA"), ("MM", "Myanmar", "SEA"),
+    ("NP", "Nepal", "SEA"), ("PK", "Pakistan", "SEA"),
+    ("PH", "Philippines", "SEA"), ("SG", "Singapore", "SEA"),
+    ("LK", "Sri Lanka", "SEA"), ("TH", "Thailand", "SEA"),
+    ("TL", "Timor-Leste", "SEA"), ("VN", "Vietnam", "SEA"),
 ], key=lambda row: row[1])
 
 _AREA = {code: area for code, _name, area in COUNTRIES}

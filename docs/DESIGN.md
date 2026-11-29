@@ -82,6 +82,12 @@ not depend on the cloud.
     configured pairs. Country, region, host and pair are stored in the
     session. There is no default country: the form offers the one the
     browser's language names, if any, and otherwise waits for a choice.
+    Since 2.1.1 the country list and each country's server are the Aqara
+    app's own, from its unauthenticated country query
+    (`app/additional/country/query`, read on 2026-11-29). Until then the
+    table was this project's approximation, and it sent Singapore and the
+    rest of Southeast Asia to the USA host, where a Singapore account signed
+    in but none of its FP2s were on the account (issue #13).
 20. The built-in pairs are the Aqara Home app's own public values, the same
     for every user and already published in Aqara-LANLink. They are stored
     as base64 of the reversed string so that generic secret scanners do not

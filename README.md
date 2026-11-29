@@ -320,9 +320,9 @@ over SSH.
 
 ## Credits
 
-The region to host table and the first map of the API came from
+The first map of the API came from
 [Aqara-LANLink](https://github.com/absent42/Aqara-LANLink) by Dan Gibson
-(MIT).
+(MIT). The country to server table is the Aqara app's own country list.
 
 ## License
 
