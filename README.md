@@ -90,7 +90,7 @@ integration > Aqara FP2 Companion**. The form asks for these fields:
 | Aqara account | The email or phone number you sign in to the Aqara app with. |
 | Password | Used once to sign in. Only the session is kept, never the password. |
 | Country or region | The one chosen in the Aqara app. It decides which Aqara servers hold the account. |
-| Custom Aqara app credentials | Only for an account in the China region, as `app_id:app_key`. Leave it empty otherwise. |
+| Custom Aqara app credentials | Optional, as `app_id:app_key`. Needed only if the sign-in says the region needs custom app credentials. Leave it empty otherwise. |
 
 The integration signs in before it creates the entry, so a wrong password or
 an unreachable cloud is reported in the form. It then finds the FP2s by
@@ -257,11 +257,6 @@ are left out of it.
 
 - The dots and the FP2 on the map use the placement for a wall-mounted FP2.
   A ceiling mount has not been checked.
-- Accounts in the China region (CN) sign in with the built-in identity, the
-  settings read, and the live view's push socket opens and subscribes. Live
-  dots on CN have not been seen yet, because the room was empty during the
-  test. A pair of the account's own can still be given as `app_id:app_key`
-  in the first form or in the options.
 - A zone changes its attribute only from or to detection. To turn an
   entrance zone into the edge, make it a detection zone first.
 - The FP2 also tracks targets outside the room, in the edge zone. They show

@@ -14,7 +14,7 @@
           "account": "The email or phone number you sign in to the Aqara app with.",
           "password": "Used once to sign in. Only the session is kept, never the password.",
           "country": "The one chosen in the Aqara app. It decides which Aqara servers hold the account.",
-          "app_identity": "Only for an account in the China region, as app_id:app_key. Leave empty otherwise."
+          "app_identity": "Optional, as app_id:app_key. Needed only if the sign-in says the region needs custom app credentials. Leave empty otherwise."
         }
       },
       "reauth_confirm": {

@@ -14,7 +14,7 @@
           "account": "L'email o il numero di telefono con cui accedi all'app Aqara.",
           "password": "Usata una sola volta per l'accesso. Viene conservata solo la sessione, mai la password.",
           "country": "Quello scelto nell'app Aqara. Decide quali server Aqara ospitano l'account.",
-          "app_identity": "Solo per un account nella regione Cina, nella forma app_id:app_key. Altrimenti lascia vuoto."
+          "app_identity": "Facoltativo, nella forma app_id:app_key. Serve solo se l'accesso dice che la regione richiede credenziali personalizzate dell'app. Altrimenti lascia vuoto."
         }
       },
       "reauth_confirm": {
