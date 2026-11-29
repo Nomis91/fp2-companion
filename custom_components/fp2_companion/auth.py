@@ -23,6 +23,7 @@ from .aqara_cloud import (
     SessionStore,
 )
 from .companion import SESSION_NAME
+from .regions import AREA_HOSTS, region_for
 
 
 class SignInError(StrEnum):
@@ -85,6 +86,27 @@ def has_session(state_dir: str) -> bool:
     except (OSError, ValueError):
         return False
     return bool(session.get("token") and session.get("user_id"))
+
+
+def session_on_old_server(state_dir: str) -> bool:
+    """Whether the session was made on an Aqara host that no longer serves
+    its country. Since 2.1.1 the country table is the Aqara app's own, and a
+    Singapore session made on the USA host could sign in but read no FP2
+    (issue #13). The token belongs to the host that issued it, so the only
+    way out is a new sign-in. A host that is not one of the region hosts
+    (a session from before regions, or a test) is left alone."""
+    try:
+        session = SessionStore(os.path.join(state_dir, SESSION_NAME)).load() or {}
+    except (OSError, ValueError):
+        return False
+    host = str(session.get("host") or "").rstrip("/")
+    if host not in AREA_HOSTS.values():
+        return False
+    try:
+        _code, _area, expected = region_for(session.get("country"))
+    except ValueError:
+        return False
+    return host != expected
 
 
 def sign_out(state_dir: str) -> None:

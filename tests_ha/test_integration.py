@@ -783,6 +783,27 @@ async def test_no_session_asks_for_a_sign_in_before_starting(
     assert [f["context"]["source"] for f in flows] == ["reauth"]
 
 
+async def test_a_session_on_the_old_server_asks_for_a_sign_in(
+        hass, fp2_device, session) -> None:
+    # Issue #13: a Singapore session made on the USA host by 2.1.0.
+    path = hass.config.path(".storage", "fp2_companion", "session.json")
+
+    def move():
+        with open(path) as fh:
+            data = json.load(fh)
+        data.update(country="SG", host="https://aiot-rpc-usa.aqara.com")
+        with open(path, "w") as fh:
+            json.dump(data, fh)
+
+    await hass.async_add_executor_job(move)
+    entry = MockConfigEntry(domain=DOMAIN)
+    entry.add_to_hass(hass)
+    assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    flows = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+    assert [f["context"]["source"] for f in flows] == ["reauth"]
+
+
 async def test_a_session_lost_while_running_asks_for_a_sign_in(
         hass, entry) -> None:
     from custom_components.fp2_companion.aqara_cloud import AqaraAuthError

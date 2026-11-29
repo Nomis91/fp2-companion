@@ -22,12 +22,15 @@ the country chosen at sign-in. Every path below is relative to
 | US, HMT, OTHER | `https://aiot-rpc-usa.aqara.com` |
 | CN | `https://aiot-rpc.aqara.cn` |
 | RU | `https://rpc-ru.aqara.com` |
-| KR, JP | `https://rpc-kr.aqara.com` |
-| AU, ME | `https://rpc-au.aqara.com` |
+| KR | `https://rpc-kr.aqara.com` |
+| AU, ME, JP, SEA | `https://rpc-au.aqara.com` |
 
 The Aqara app gets its country to region table from its server at run time,
-so the table in `regions.py` is this project's approximation. A wrong region
-shows as a failed sign-in, never as a silent misroute.
+with the unauthenticated request `GET app/additional/country/query`. The
+table in `regions.py` is that answer as read on 2026-11-29. A wrong region
+does not always fail the sign-in: a Singapore account signed in on the USA
+host, and the cloud then answered that none of its FP2s were on the account
+(issue #13).
 
 ## Signing
 

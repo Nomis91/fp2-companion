@@ -17,6 +17,7 @@ Each region also has its own app identity pair, built in below
 """
 
 import base64
+import unicodedata
 
 AREA_HOSTS = {
     "EU": "https://rpc-ger.aqara.com",
@@ -65,6 +66,11 @@ def identity_for(area):
         return None
     appid, _, appkey = base64.b64decode(blob).decode()[::-1].partition(":")
     return (appid, appkey) if appid and appkey else None
+
+
+def _sort_key(name):
+    """A name without its accents, so Côte d'Ivoire sorts among the Cs."""
+    return unicodedata.normalize("NFKD", name).encode("ascii", "ignore").lower()
 
 
 # (ISO 3166 code, name as the Aqara app shows it, server code), from the
@@ -206,7 +212,7 @@ COUNTRIES = sorted([
     ("PH", "Philippines", "SEA"), ("SG", "Singapore", "SEA"),
     ("LK", "Sri Lanka", "SEA"), ("TH", "Thailand", "SEA"),
     ("TL", "Timor-Leste", "SEA"), ("VN", "Vietnam", "SEA"),
-], key=lambda row: row[1])
+], key=lambda row: _sort_key(row[1]))
 
 _AREA = {code: area for code, _name, area in COUNTRIES}
 

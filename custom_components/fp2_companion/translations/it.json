@@ -150,6 +150,9 @@
     "no_session": {
       "message": "Accesso ad Aqara non effettuato. Accedi di nuovo per avviare Aqara FP2 Companion."
     },
+    "region_moved": {
+      "message": "Aqara FP2 Companion ora usa un altro server Aqara per il tuo paese o la tua regione. Accedi di nuovo per avviarlo."
+    },
     "appdaemon_app_installed": {
       "message": "L'app AppDaemon di Aqara FP2 Companion è ancora in {path}. Rimuovila prima."
     }

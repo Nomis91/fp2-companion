@@ -80,3 +80,30 @@ def test_sign_out_forgets_the_token_and_keeps_the_phone(tmp_path):
     kept = json.loads(path.read_text())
     assert "token" not in kept and kept["phone_id"] == "P"
     mod.sign_out(str(tmp_path / "missing"))   # nothing there: no error
+
+
+@pytest.mark.parametrize("country, host, moved", [
+    # Issue #13: Singapore was on the USA host until 2.1.1.
+    ("SG", "https://aiot-rpc-usa.aqara.com", True),
+    ("JP", "https://rpc-kr.aqara.com", True),
+    ("SG", "https://rpc-au.aqara.com", False),
+    ("GR", "https://rpc-ger.aqara.com", False),
+    # Canada changed only its Area header, not its host.
+    ("CA", "https://aiot-rpc-usa.aqara.com", False),
+    # Not a region host, no country, or an unknown country: left alone.
+    ("GR", "example.invalid", False),
+    (None, "https://aiot-rpc-usa.aqara.com", False),
+    ("XX", "https://aiot-rpc-usa.aqara.com", False),
+])
+def test_a_session_on_a_host_that_no_longer_serves_its_country(
+        auth, tmp_path, country, host, moved):
+    import json
+    session = {"token": "t", "user_id": "u", "host": host}
+    if country:
+        session["country"] = country
+    (tmp_path / "session.json").write_text(json.dumps(session))
+    assert auth.session_on_old_server(str(tmp_path)) is moved
+
+
+def test_no_session_file_is_not_on_an_old_server(auth, tmp_path):
+    assert auth.session_on_old_server(str(tmp_path)) is False

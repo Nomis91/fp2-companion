@@ -40,7 +40,7 @@ from .const import (
     ISSUE_SEPARATE_CARD,
     STATE_DIR,
 )
-from .auth import has_session, parse_identities, sign_out
+from .auth import has_session, parse_identities, session_on_old_server, sign_out
 from .card import async_setup_card
 from .migrate import async_migrate_mqtt_entities
 from .runtime import HassFp2Companion
@@ -95,6 +95,12 @@ async def async_setup_entry(
     if not await hass.async_add_executor_job(has_session, state_dir):
         raise ConfigEntryAuthFailed(
             translation_domain=DOMAIN, translation_key="no_session"
+        )
+    # A session from an Aqara host that no longer serves its country reads no
+    # FP2, so the user is asked to sign in again (issue #13).
+    if await hass.async_add_executor_job(session_on_old_server, state_dir):
+        raise ConfigEntryAuthFailed(
+            translation_domain=DOMAIN, translation_key="region_moved"
         )
 
     app = HassFp2Companion(hass, entry.entry_id, _app_args(hass, entry, state_dir))

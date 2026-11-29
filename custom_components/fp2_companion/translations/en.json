@@ -150,6 +150,9 @@
     "no_session": {
       "message": "Not signed in to Aqara. Sign in again to start Aqara FP2 Companion."
     },
+    "region_moved": {
+      "message": "Aqara FP2 Companion now uses another Aqara server for your country or region. Sign in again to start it."
+    },
     "appdaemon_app_installed": {
       "message": "The AppDaemon app of Aqara FP2 Companion is still in {path}. Remove it first."
     }
