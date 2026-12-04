@@ -13,7 +13,7 @@ the tests give it a fake one. The code here blocks on the cloud, so the runtime 
 on a worker thread of its own, one callback at a time.
 
 One app serves every FP2 (decision 17). It finds them in Home Assistant as
-HomeKit devices of model PS-S02D, PS-S02E or PS-T02E, so nothing about a device is
+HomeKit devices of model PS-S02D, PS-S02E, PS-T02E or RTCZCGQ12LM, so nothing about a device is
 written in the yaml: the cloud device id comes from the serial number, the
 entity id prefix from the device's original name (which its HomeKit entity ids
 were built from), and the area from the device. A yaml list of serials covers
@@ -121,8 +121,9 @@ STATUS_TEXT = {
 }
 
 # The HomeKit models of an FP2. Aqara's spec page lists PS-S02D and PS-S02E,
-# which differ only in what is in the box, and a user reported PS-T02E.
-FP2_MODELS = ("PS-S02D", "PS-S02E", "PS-T02E")
+# which differ only in what is in the box, and a user reported PS-T02E. An
+# FP2 sold in mainland China reports RTCZCGQ12LM.
+FP2_MODELS = ("PS-S02D", "PS-S02E", "PS-T02E", "RTCZCGQ12LM")
 # A model in these families that is not in FP2_MODELS is probably an FP2
 # variant nobody has reported yet, so the app says it skipped one. Other
 # Aqara PS models (PS-S03D is the FP1E, PS-S04D the FP300) can reach

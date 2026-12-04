@@ -1083,6 +1083,14 @@ def test_parse_discovery_serves_only_the_fp2_models(fp2):
         "54ef44d4e5f6"]
 
 
+def test_parse_discovery_serves_the_china_model(fp2):
+    # An FP2 sold in mainland China reports RTCZCGQ12LM over HomeKit.
+    china = dict(OFFICE, model="RTCZCGQ12LM")
+    assert [d["key"] for d in fp2.mod.parse_discovery([china])] == [
+        "54ef44d4e5f6"]
+    assert fp2.mod.unknown_fp2_models([china]) == {}
+
+
 def test_an_unknown_fp2_variant_is_logged_once(fp2):
     variant = dict(OFFICE, model="PS-S02F")
     app, world = fp2(devices=[LIVING, variant])

@@ -937,6 +937,22 @@ async def test_an_fp2_paired_after_setup_is_served_without_a_reload(
     assert hass.states.get("select.presence_sensor_fp2_e5f6_sensitivity") is not None
 
 
+async def test_an_fp2_of_the_china_model_is_served(
+        hass, entry, fp2_device) -> None:
+    # Its HomeKit model does not start with PS-, unlike the other FP2s.
+    homekit_entry = hass.config_entries.async_entries("homekit_controller")[0]
+    dr.async_get(hass).async_get_or_create(
+        config_entry_id=homekit_entry.entry_id,
+        identifiers={("homekit_controller", "2")},
+        manufacturer="Aqara", model="RTCZCGQ12LM", serial_number="54EF44D4E5F6",
+        name="Presence-Sensor-FP2-E5F6")
+    await hass.async_block_till_done()
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=11))
+    await wait_for_worker(hass, entry)
+    assert "54ef44d4e5f6" in entry.runtime_data.devices
+    assert hass.states.get("select.presence_sensor_fp2_e5f6_sensitivity") is not None
+
+
 class ChildDevice:
     """A child device of Home Assistant 2026.12, such as one outlet of a
     HomeKit power strip. It has no model: reading one fails here, as it

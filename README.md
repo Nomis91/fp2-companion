@@ -38,7 +38,8 @@ the cloud.
 ## Supported Devices
 
 The integration serves every FP2 that HomeKit Device has paired, found by
-its HomeKit model: `PS-S02D`, `PS-S02E` or `PS-T02E`. An FP2 that is not
+its HomeKit model: `PS-S02D`, `PS-S02E`, `PS-T02E` or, in mainland China,
+`RTCZCGQ12LM`. An FP2 that is not
 paired over HomeKit can be added by its serial in the options. Other Aqara
 presence sensors, such as the FP1E (`PS-S03D`) and the FP300 (`PS-S04D`),
 are not supported and are skipped without a word. A model of the FP2
