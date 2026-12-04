@@ -13,8 +13,8 @@ affiliated with Aqara.
 The FP2 reports presence to Home Assistant locally over HomeKit, but it has
 no local channel for its settings, which normally means the Aqara phone app.
 Aqara FP2 Companion is a Home Assistant integration, with a Lovelace card
-of its own, that makes those settings available in Home Assistant through the same cloud API the
-Aqara app uses. Presence keeps flowing over HomeKit and does not depend on
+of its own, that makes those settings available in Home Assistant through
+the same cloud API the Aqara app uses. Presence keeps flowing over HomeKit and does not depend on
 the cloud.
 
 <p align="center">
@@ -39,8 +39,8 @@ the cloud.
 
 The integration serves every FP2 that HomeKit Device has paired, found by
 its HomeKit model: `PS-S02D`, `PS-S02E`, `PS-T02E` or, in mainland China,
-`RTCZCGQ12LM`. An FP2 that is not
-paired over HomeKit can be added by its serial in the options. Other Aqara
+`RTCZCGQ12LM`. An FP2 that is not paired over HomeKit can be added by its
+serial in the options. Other Aqara
 presence sensors, such as the FP1E (`PS-S03D`) and the FP300 (`PS-S04D`),
 are not supported and are skipped without a word. A model of the FP2
 families that is not on the list is skipped with a warning in the log, which
@@ -61,7 +61,7 @@ asks for an issue with the model.
   drawn as dots on the zone map, while the card is on screen.
 - **Sign-in in Home Assistant:** the account, the password and the country
   are asked when the integration is added, and again only when Aqara ends
-  the session.
+  the session or the account's country moves to another Aqara server.
 
 ## Use Cases
 
@@ -241,11 +241,11 @@ folder only where HACS put it; a copy made by hand into
 
 | What you see | What to do |
 |---|---|
-| A notification asks you to sign in again | Aqara ended the session. Open it and enter the password. |
+| A notification asks you to sign in again | Aqara ended the session, or an update moved your country to another Aqara server. Open it and enter the password. |
 | The cloud status is `cloud_error` and the settings are unavailable | The Aqara servers did not answer. The integration tries again by itself, and Refresh tries at once; the log says when the cloud is lost and when it answers again. |
 | The cloud status is `refused` with the code `ai_mode_on` | AI person detection is on, and the FP2 sets its own sensitivity while it is on. Turn it off first. |
 | The cloud status is `write_not_applied` after a sensitivity change | AI person detection was turned on in the Aqara app since the last read, and the FP2 ignored the write. Press Refresh, then turn it off. |
-| The cloud status is `not_on_account` | The FP2 is on another Aqara account. Sign in with that account, or exclude the FP2 in the options. |
+| The cloud status is `not_on_account` | The FP2 is on another Aqara account, or the country chosen in the integration is not the one in the Aqara app. Check both with **Reconfigure**, or exclude the FP2 in the options. |
 | The card says "Live view needs an admin user" | The live view, the zone editor and restores need an admin Home Assistant user. |
 | The card shows no live dots after an update | The browser runs the old card from its cache. Reload the page without the cache, or clear the cache of the Home Assistant app. |
 | A new FP2 does not appear | It appears within a few seconds once HomeKit Device has paired it. If it is not paired over HomeKit, add its serial in the options. |
@@ -319,6 +319,10 @@ over SSH.
 The first map of the API came from
 [Aqara-LANLink](https://github.com/absent42/Aqara-LANLink) by Dan Gibson
 (MIT). The country to server table is the Aqara app's own country list.
+
+Thanks to [@wit3](https://github.com/wit3) and
+[@Simohara](https://github.com/Simohara) for their contributions, and to
+everyone who reported issues and tested fixes on their own FP2s.
 
 ## License
 
