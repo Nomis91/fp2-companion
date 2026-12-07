@@ -1,0 +1,65 @@
+name: Validate reader permissions
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hacs:
+    name: HACS validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: hacs/action@main
+        with:
+          category: integration
+
+  hassfest:
+    name: Hassfest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: home-assistant/actions/hassfest@master
+
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          pip install pytest pyyaml cryptography
+      - name: Python tests
+        run: python -m pytest tests -q
+
+  card-tests:
+    name: Card tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install
+        run: npm install -g jsdom@29.1.1
+      - name: Card smoke test
+        run: NODE_PATH="$(npm root -g)" node tests/card/fp2-companion-smoke.js
+
+  ha-tests:
+    name: Tests in Home Assistant
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Install
+        run: pip install pytest-homeassistant-custom-component==0.13.375
+      - name: Integration tests
+        run: python -m pytest -c tests_ha/pytest.ini tests_ha -q
