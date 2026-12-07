@@ -631,6 +631,8 @@ async def test_a_shared_reader_gets_positions_but_no_zone_or_backup_access(
         hass_read_only_access_token) -> None:
     await _share_live(hass, entry, hass_read_only_user)
     app = entry.runtime_data
+    # Inject deterministic positions below without starting a real cloud stream.
+    app.devices[KEY].track = lambda client, on: None
     client = await hass_ws_client(hass, hass_read_only_access_token)
     await client.send_json_auto_id({"type": "fp2_companion/live/access", "device": KEY})
     assert (await client.receive_json())["result"] == {"allowed": True}
